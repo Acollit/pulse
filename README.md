@@ -8,7 +8,7 @@
 Drizzle ORM, фоновые проверки по расписанию, защиту от SSRF при исходящих HTTP-запросах, интеграцию с
 внешними API и Telegram-ботом, публичные и приватные страницы, Vitest/RTL и Playwright.
 
-**Репозиторий:** `Acollit/pulse` · **Целевой домен:** `pulse.acollit.ru` (деплой — см. раздел «CI и деплой»)
+**Демо:** [pulse.acollit.ru](https://pulse.acollit.ru/) · **Репозиторий:** [Acollit/pulse](https://github.com/Acollit/pulse)
 
 ## Возможности
 
@@ -258,14 +258,22 @@ E2E поднимают production-сервер (`npm run start`) на `localhost
   каждые 30 минут — `/api/cron/performance`; базовый URL берётся из переменной репозитория
   `PULSE_BASE_URL` (по умолчанию `https://pulse.acollit.ru`), секрет — из `CRON_SECRET`.
   Workflow можно запустить вручную (`workflow_dispatch`) с выбором задачи.
-- **Production:** рекомендуется Vercel (Next.js) + облачный PostgreSQL (Neon), домен `pulse.acollit.ru`
-  (CNAME в DNS reg.ru на Vercel). В окружении Vercel задаются `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`,
-  `AUTH_TRUST_HOST`, `NEXT_PUBLIC_SITE_URL`, `CRON_SECRET`, `SEED_DEMO_PASSWORD`, при необходимости
-  `PAGESPEED_API_KEY` и `TELEGRAM_*`. Миграции и сид выполняются с production-`DATABASE_URL`:
-  `npm run db:setup`.
+- **Production:** развёрнут на Vercel (Next.js) + PostgreSQL в Neon; `pulse.acollit.ru` подключён
+  CNAME-записью на Vercel в DNS reg.ru, SSL выпускается автоматически. В окружении Vercel заданы
+  `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`, `NEXT_PUBLIC_SITE_URL`, `CRON_SECRET`,
+  `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD`, при необходимости `PAGESPEED_API_KEY` и `TELEGRAM_*`.
+  Миграции и сид выполняются с production-`DATABASE_URL`: `npm run db:setup`. В GitHub заданы secret
+  `CRON_SECRET` и переменная `PULSE_BASE_URL=https://pulse.acollit.ru`.
+- **Живая проверка (29.12.2026):** `/`, `/status`, `/status/demo-shop`, `/status/demo-blog`,
+  `/status/demo-api`, `/login` отвечают `200`; `/app` без сессии — `307` на `/login`; `/api/health` — `200`,
+  `database: "up"`, `cron: true`; cron-эндпоинты без секрета — `401`, с секретом — `200` и `processed: 0`
+  (демо-мониторы в плановые проверки не попадают, реальных мониторов пока нет); `ci.yml` на GitHub
+  проходит на коммите с исправлением. Демо-аккаунт — `demo@pulse.local`, пароль хранится только в
+  секретах Vercel.
 - **Telegram:** после деплоя создать бота у `@BotFather`, задать токен, username и случайный
   `TELEGRAM_WEBHOOK_SECRET`, затем вызвать `setWebhook` с `url=https://pulse.acollit.ru/api/telegram/webhook`
-  и `secret_token=<TELEGRAM_WEBHOOK_SECRET>`.
+  и `secret_token=<TELEGRAM_WEBHOOK_SECRET>`. На момент публикации бот и `PAGESPEED_API_KEY` не настроены:
+  плановые CWV-замеры пропускаются (`skipped: "not_configured"`), Telegram-алерты ждут токен бота.
 - **Секреты** хранятся только в GitHub Secrets / переменных окружения Vercel; в репозитории — `.env.example`.
 
 ## Решения и компромиссы
