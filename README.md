@@ -124,9 +124,11 @@ Drizzle ORM, фоновые проверки по расписанию, защи
 
 ### Расписание
 
-- `GET|POST /api/cron/check` — `runDueChecks({ limit: 20, concurrency: 4 })`: берёт активные мониторы
-  с наступившим `nextCheckAt`, проверяет и переносит следующую проверку на `intervalMin`.
-- `GET|POST /api/cron/performance` — `runDuePerfChecks({ limit: 2 })`.
+- `GET|POST /api/cron/check` — `runDueChecks({ limit: 20, concurrency: 4 })`: берёт активные реальные
+  мониторы (`isDemo = false`, демо-витрина не проверяется) с наступившим `nextCheckAt`, проверяет и
+  переносит следующую проверку на `intervalMin`.
+- `GET|POST /api/cron/performance` — `runDuePerfChecks({ limit: 2 })`: то же ограничение — только
+  реальные мониторы с включёнными замерами.
 - Оба маршрута требуют `Authorization: Bearer <CRON_SECRET>` или `X-Cron-Secret: <CRON_SECRET>`
   (сравнение timing-safe). Без настроенного секрета в production отвечают `503`, в dev — открыты.
 - Локально те же задачи запускаются скриптами `npm run cron:check` и `npm run cron:perf`.

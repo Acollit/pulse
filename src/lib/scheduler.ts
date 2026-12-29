@@ -35,7 +35,10 @@ export interface RunDueChecksOptions {
   db?: Db;
 }
 
-/** Проверяет активные мониторы, у которых наступило время nextCheckAt. */
+/**
+ * Проверяет активные реальные мониторы, у которых наступило время nextCheckAt.
+ * Демо-мониторы пропускаются: их состояние — иллюстрация для витрины, а не живые данные.
+ */
 export async function runDueChecks(options: RunDueChecksOptions = {}): Promise<DueChecksSummary> {
   const db = options.db ?? getDb();
   const now = options.now ?? new Date();
@@ -45,7 +48,13 @@ export async function runDueChecks(options: RunDueChecksOptions = {}): Promise<D
   const due = await db
     .select()
     .from(monitors)
-    .where(and(eq(monitors.isActive, true), lte(monitors.nextCheckAt, now)))
+    .where(
+      and(
+        eq(monitors.isActive, true),
+        eq(monitors.isDemo, false),
+        lte(monitors.nextCheckAt, now),
+      ),
+    )
     .orderBy(asc(monitors.nextCheckAt))
     .limit(limit);
 
@@ -144,6 +153,7 @@ export async function runDuePerfChecks(options: RunDuePerfOptions = {}): Promise
     .where(
       and(
         eq(monitors.isActive, true),
+        eq(monitors.isDemo, false),
         eq(monitors.perfEnabled, true),
         or(isNull(monitors.perfNextAt), lte(monitors.perfNextAt, now)),
       ),
